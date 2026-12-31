@@ -4,6 +4,7 @@
 import { useState, useCallback } from "react";
 import JSZip from "jszip";
 import saveDictToExcel from "../../../utils/excel.js";
+import { collectLoadouts, ownedCodes } from "../../../utils/cubeLoadouts.js";
 import { computeAELForDict } from "../../../utils/ael.js";
 import { calculateSimulatedStatsForDict } from "../../../utils/simulatedStats.js";
 import { getLevelStatsForCalculation } from "../../../services/levelStats.js";
@@ -404,15 +405,20 @@ export function useCrawler({
       userCharacters.forEach(char => {
         userCharMap[String(char.name_code)] = char;
       });
-      const ownedSet = new Set(userCharacters.map(char => String(char.name_code)));
+      const codes = ownedCodes(userCharacters);
+      const ownedSet = new Set(codes.map(String));
       crawlSummary.ownedCharacterCount = ownedSet.size;
       const filteredNameCodes = uniqueNameCodes.filter(
         code => ownedSet.has(String(code))
       );
       crawlSummary.requestedCharacterCount = filteredNameCodes.length;
+      // 一次详情请求包含未收入个人模板的已拥有角色。主表仍只统计原模板。
+      if (codes.length === 0) return crawlSummary;
+      const allDetails = await getCharacterDetailsWithAccount(account, account.roleInfo.area_id, codes);
+      dict.cube_loadouts = collectLoadouts(codes, allDetails);
       if (filteredNameCodes.length === 0) return crawlSummary;
-
-      const characterDetails = await getCharacterDetailsWithAccount(account, account.roleInfo.area_id, filteredNameCodes);
+      const configured = new Set(filteredNameCodes.map(String));
+      const characterDetails = allDetails.filter(item => configured.has(String(item.name_code)));
       
       const detailsMap = {};
       characterDetails.forEach(detail => {

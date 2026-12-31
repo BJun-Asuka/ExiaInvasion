@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // API接口和数据处理模块
 import { getCharacters } from "./storage.js";
+import { readCubeLoadout } from "../utils/cubeLoadouts.js";
 import { Converter as OpenCCConverter } from "opencc-js";
 import {
   createEmptyResearchLevels,
@@ -849,6 +850,7 @@ export const getCharacterDetails = async (areaId, nameCodes) => {
       limitBreak: limitBreak,
       equipments: equipments,
       // 魔方信息
+      loadout: readCubeLoadout(char),
       cube_id: char.harmony_cube_tid || 0,
       cube_level: char.harmony_cube_lv || 0
     };
@@ -1275,6 +1277,7 @@ export const getCharacterDetailsWithAccount = async (account, areaId, nameCodes)
       limitBreak: limitBreak,
       equipments: equipments,
       raw_equipments: rawEquipments,
+      loadout: readCubeLoadout(char),
       cube_id: char.harmony_cube_tid || 0,
       cube_level: char.harmony_cube_lv || 0
     };

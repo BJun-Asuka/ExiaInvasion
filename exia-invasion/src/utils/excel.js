@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Excel表格生成模块
 import ExcelJS from "exceljs";
+import { appendLoadouts } from "./cubeSheet.js";
 import { computeAELScore, isUnowned, getEquipSumStats } from './ael.js';
 import TRANSLATIONS from '../i18n/translations.js';
 import { getNikkeAvatarUrl } from './nikkeAvatar.js';
@@ -732,6 +733,7 @@ export const saveDictToExcel = async (dict, lang = "en") => {  const t = (key) =
     });
   });
   
+  appendLoadouts(wb, dict, nikkeDir, lang);
   return wb.xlsx.writeBuffer();
 };
 

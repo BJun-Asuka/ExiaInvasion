@@ -85,6 +85,24 @@ const loadWorkbook = async (dict) => {
   return workbook;
 };
 
+test("Loadout export leaves the configured player sheet and simulated stats intact", async () => {
+  const original = createDict([SHOW_STATS_CONFIG_MARKER, ...BASIC_STAT_KEYS]);
+  const baseline = await loadWorkbook(original);
+  const actual = await loadWorkbook({
+    ...original,
+    cube_loadouts: [{
+      name_code: 101,
+      arena: { status: "equipped", id: 1000301, level: 9 },
+      battle: { status: "unknown", id: null, level: null },
+    }],
+  });
+  assert.deepEqual(actual.worksheets[0].getSheetValues(), baseline.worksheets[0].getSheetValues());
+  const sheet = actual.getWorksheet("魔方佩戴");
+  assert.equal(sheet.getCell("D2").value, "测试魔方");
+  assert.equal(sheet.getCell("E2").value, 9);
+  assert.equal(sheet.getCell("G2").value, "无数据");
+});
+
 test("Excel adds three simulated columns and nine research columns in the fixed order", async () => {
   const workbook = await loadWorkbook(createDict([
     SHOW_STATS_CONFIG_MARKER,

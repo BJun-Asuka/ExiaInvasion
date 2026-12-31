@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import ExcelJS from "exceljs";
+import { mergeLoadouts } from "./cubeSheet.js";
 
 // ========== Excel 工作簿合并模块 ==========
 
@@ -28,6 +29,7 @@ export async function mergeWorkbooks(files, sortFlag = "1", addLog = () => {}) {
     const inWb = new ExcelJS.Workbook();
     await inWb.xlsx.load(await file.arrayBuffer());
     const inWs = inWb.worksheets[0];
+    mergeLoadouts(outWb, inWb);
     
     const copyStartIn = fileIdx === 0 ? 1 : 4;           // 源文件起始行（首个文件包含表头，其余跳过表头）
     const copyStartOut = writeRow;                        // 目标文件起始行
